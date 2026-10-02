@@ -1,8 +1,14 @@
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChromeIsolator.App", "src\ChromeIsolator.App\ChromeIsolator.App.csproj", "{4D3A6B90-36F6-4C9D-9F4F-0C3B59EDE951}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{2E20357E-E246-48D3-A1E4-19E8131A37CB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChromeIsolator.Cli", "src\ChromeIsolator.Cli\ChromeIsolator.Cli.csproj", "{01F6B900-CD10-472E-9D4D-7A636E0580BE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChromeIsolator.Automation", "src\ChromeIsolator.Automation\ChromeIsolator.Automation.csproj", "{0535AFB8-D199-482E-986C-318AC23E0B82}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -14,5 +20,17 @@ Global
 		{4D3A6B90-36F6-4C9D-9F4F-0C3B59EDE951}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4D3A6B90-36F6-4C9D-9F4F-0C3B59EDE951}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4D3A6B90-36F6-4C9D-9F4F-0C3B59EDE951}.Release|Any CPU.Build.0 = Release|Any CPU
+		{01F6B900-CD10-472E-9D4D-7A636E0580BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{01F6B900-CD10-472E-9D4D-7A636E0580BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{01F6B900-CD10-472E-9D4D-7A636E0580BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{01F6B900-CD10-472E-9D4D-7A636E0580BE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0535AFB8-D199-482E-986C-318AC23E0B82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0535AFB8-D199-482E-986C-318AC23E0B82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0535AFB8-D199-482E-986C-318AC23E0B82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0535AFB8-D199-482E-986C-318AC23E0B82}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{01F6B900-CD10-472E-9D4D-7A636E0580BE} = {2E20357E-E246-48D3-A1E4-19E8131A37CB}
+		{0535AFB8-D199-482E-986C-318AC23E0B82} = {2E20357E-E246-48D3-A1E4-19E8131A37CB}
 	EndGlobalSection
 EndGlobal

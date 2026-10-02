@@ -182,4 +182,18 @@
     <sys:String x:Key="AppearanceSystem">システムに合わせる</sys:String>
     <sys:String x:Key="AppearanceLight">ライト</sys:String>
     <sys:String x:Key="AppearanceDark">ダーク</sys:String>
+    <sys:String x:Key="AutomationTitle">自動化</sys:String>
+    <sys:String x:Key="AutomationStatus">ローカルサービス</sys:String>
+    <sys:String x:Key="AutomationChecking">確認中…</sys:String>
+    <sys:String x:Key="AutomationReady">接続可能</sys:String>
+    <sys:String x:Key="AutomationUnavailable">接続できません。診断をコピーして原因を確認してください</sys:String>
+    <sys:String x:Key="AutomationCli">CLI パス</sys:String>
+    <sys:String x:Key="AutomationMissing">このビルドには CLI が含まれていません。CLI を含むアプリを使用してください</sys:String>
+    <sys:String x:Key="AutomationCopyCli">CLI パスをコピー</sys:String>
+    <sys:String x:Key="AutomationCopyMcp">MCP 設定をコピー</sys:String>
+    <sys:String x:Key="AutomationDiagnose">確認して診断をコピー</sys:String>
+    <sys:String x:Key="AutomationHelp">接続ガイド</sys:String>
+    <sys:String x:Key="AutomationUsage">アプリを起動し、profile list で環境を選び、page list または page open でページを指定します。ページツールには収集・差異モードのデバッグポートが必要です。アプリでモードを設定し、環境を再起動してください。既定の MCP 設定はテキストとファイルパスを返します。</sys:String>
+    <sys:String x:Key="AutomationVision">スクリーンショットの生成に画像認識モデルは不要です。画像の理解には、画像認識モデルと画像対応の Agent ツールチェーンの両方が必要です。両方が対応する場合だけ --vision を有効にしてください。不明な場合や画像で停止したことがある場合は、テキストのスナップショットと要素の詳細を使ってください。</sys:String>
+    <sys:String x:Key="AutomationCopyFailed">コピーできませんでした。再試行してください。</sys:String>
 </ResourceDictionary>

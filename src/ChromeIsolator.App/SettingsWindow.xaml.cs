@@ -20,6 +20,7 @@ public partial class SettingsWindow : Window
     {
         base.OnActivated(e);
         _viewModel.RefreshProfileModeStates();
+        _viewModel.RefreshAutomation();
     }
 
     protected override void OnClosed(EventArgs e)

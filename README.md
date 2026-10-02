@@ -38,7 +38,7 @@ ChromeIsolator 是 BrowserIsolator 的 Windows 版本：在一台 Windows 电脑
 
 ## 当前状态
 
-核心功能已完成，包括环境管理、环境备注、外部链接接收、浏览器引擎设置、可选采集模式、可选差异模式、多语言、设置面板、系统托盘和 MSI 安装包构建。当前版本为 V2.0.0，项目继续验证采集模式、默认浏览器注册、真实外部链接行为和本轮稳定性优化。
+核心功能已完成，包括环境管理、环境备注、外部链接接收、浏览器引擎设置、可选采集模式、可选差异模式、多语言、设置面板、系统托盘和 MSI 安装包构建。当前版本为 V2.1.0，项目继续验证采集模式、默认浏览器注册、真实外部链接行为和本轮稳定性优化。
 
 安装包使用 self-contained 发布，普通用户无需预先安装 .NET Runtime。
 
@@ -92,7 +92,7 @@ ChromeIsolator 不包含：
 - 账号托管
 - 自动化运营
 - 账号资料管理或标签系统
-- 网页内容采集
+- 面向特定网站的业务采集流程
 - 完整反检测浏览器能力
 - 对任何平台风控的绕过承诺
 
@@ -128,7 +128,7 @@ dotnet run --project .\src\ChromeIsolator.App\ChromeIsolator.App.csproj
 
 ```text
 artifacts\publish\win-x64\
-artifacts\publish\ChromeIsolator-win-x64-v2.0.0.zip
+artifacts\publish\ChromeIsolator-win-x64-v2.1.0.zip
 ```
 
 ### 构建 MSI 安装包
@@ -142,12 +142,12 @@ artifacts\publish\ChromeIsolator-win-x64-v2.0.0.zip
 安装包产物位于：
 
 ```text
-artifacts\installer\ChromeIsolator-Setup-x64-v2.0.0.msi
+artifacts\installer\ChromeIsolator-Setup-x64-v2.1.0.msi
 ```
 
 ## 版本管理
 
-项目版本统一写在根目录 `Directory.Build.props`。发布新版本时只修改其中的 `Version`、`AssemblyVersion`、`FileVersion` 和 `InformationalVersion`，然后创建同版本 tag，例如 `v2.0.0`。
+项目版本统一写在根目录 `Directory.Build.props`。发布新版本时只修改其中的 `Version`、`AssemblyVersion`、`FileVersion` 和 `InformationalVersion`，然后创建同版本 tag，例如 `v2.1.0`。
 
 GitHub Actions 会在 tag 推送时自动构建，并创建 GitHub Release，上传带版本号的 win-x64 zip 和 MSI 安装包。
 
@@ -156,3 +156,11 @@ GitHub Actions 会在 tag 推送时自动构建，并创建 GitHub Release，上
 ChromeIsolator 源码以 [Apache License 2.0](LICENSE) 授权。
 
 Google Chrome 是 Google LLC 的产品，受 Google 自身条款约束，不属于本项目 Apache License 2.0 授权范围。ChromeIsolator 仅下载、启动或调用官方 Stable Google Chrome。
+
+## 本地 CLI 与 AI Agent
+
+2.1.0 新增 `isolator` CLI（旧 2.0.0 发行包不包含此入口；新产物以标签构建结果为准）和本地 MCP，可查询/启动现有环境、读取和展开网页结构、操作页面、等待/观察动态变化、导出完整详情及截图。macOS CLI 位于应用包 `Contents/MacOS/isolator`；Windows 位于安装/便携目录 `isolator.exe`。先运行应用，再执行 `isolator --help` 或 `isolator mcp serve`。
+
+在 **设置 → 自动化** 查看接入状态和 CLI 路径，复制 MCP 配置或诊断，展开接入说明。未包含 CLI 的构建会显示原因并禁用对应复制按钮。
+
+默认以文字快照降低上下文开销，截图只返回文件路径。只有模型具备识图能力且工具链接受图片时才使用 `mcp serve --vision`；不确定或曾读图卡住时继续用文字。完整命令、MCP 配置、旧调用兼容边界及验证限制见 [本地自动化指南](handbook/14-automation.md)。

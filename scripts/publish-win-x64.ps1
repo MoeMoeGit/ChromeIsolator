@@ -38,6 +38,15 @@ dotnet publish $project `
     -p:InformationalVersion=$Version `
     -o $output
 
+if ($LASTEXITCODE -ne 0) { throw "Application publish failed." }
+
+# Both executables use the same pinned runtime; embedded protocol resources need no Node/Python.
+$cliProject = Join-Path $repoRoot "src\ChromeIsolator.Cli\ChromeIsolator.Cli.csproj"
+dotnet publish $cliProject -c Release -r win-x64 --self-contained true `
+    -p:Version=$Version -p:AssemblyVersion="$Version.0" -p:FileVersion="$Version.0" `
+    -p:InformationalVersion=$Version -o $output
+if ($LASTEXITCODE -ne 0) { throw "CLI publish failed." }
+
 if (Test-Path -LiteralPath $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force
 }

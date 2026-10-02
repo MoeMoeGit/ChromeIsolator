@@ -183,4 +183,18 @@
     <sys:String x:Key="AppearanceSystem">跟随系统</sys:String>
     <sys:String x:Key="AppearanceLight">浅色</sys:String>
     <sys:String x:Key="AppearanceDark">深色</sys:String>
+    <sys:String x:Key="AutomationTitle">自动化</sys:String>
+    <sys:String x:Key="AutomationStatus">本地服务</sys:String>
+    <sys:String x:Key="AutomationChecking">正在检查…</sys:String>
+    <sys:String x:Key="AutomationReady">接入可用</sys:String>
+    <sys:String x:Key="AutomationUnavailable">接入不可用，请复制诊断查看原因</sys:String>
+    <sys:String x:Key="AutomationCli">CLI 路径</sys:String>
+    <sys:String x:Key="AutomationMissing">CLI 未随此构建打包，请使用包含 CLI 的应用包</sys:String>
+    <sys:String x:Key="AutomationCopyCli">复制 CLI 路径</sys:String>
+    <sys:String x:Key="AutomationCopyMcp">复制 MCP 配置</sys:String>
+    <sys:String x:Key="AutomationDiagnose">检查并复制诊断</sys:String>
+    <sys:String x:Key="AutomationHelp">接入说明</sys:String>
+    <sys:String x:Key="AutomationUsage">先启动应用；用 profile list 找到环境，再用 page list 或 page open 选择页面。页面工具需要采集或差异模式的调试端口；模式需在应用内设置并重启环境。MCP 配置默认只传递文字和文件路径。</sys:String>
+    <sys:String x:Key="AutomationVision">生成截图无需识图模型。理解截图需要模型具备识图能力，且 Agent 工具链支持图片。只有两者都支持时才启用 --vision；能力不明或曾因图片卡住时，使用文字快照和元素详情。</sys:String>
+    <sys:String x:Key="AutomationCopyFailed">无法复制，请稍后重试。</sys:String>
 </ResourceDictionary>

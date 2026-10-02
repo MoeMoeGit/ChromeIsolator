@@ -9,7 +9,7 @@ ChromeIsolator（中文产品名“浏览器多开”）是在 Windows 10/11 x86
 - 目标用户：需要同时管理多个网站账号，或隔离工作、客户和用途的 Windows 用户。
 - 成功标准：环境数据不串用；启动、关闭、删除和异常恢复可靠；外部链接、系统托盘和安装升级行为清楚；不影响用户日常 Chrome/Edge 配置。
 - 核心能力：环境管理、浏览器启停、托盘驻留、外部链接路由、可选采集模式、可选轻量环境差异、多语言、更新检查与 MSI/ZIP 发行。详细规则见 [02 功能设计](02-function-design.md)。
-- 明确不做：代理管理、账号托管、自动化运营、网页采集实现、云同步、复杂标签系统、完整反检测浏览器、风控绕过承诺、macOS 数据迁移。
+- 明确不做：代理管理、账号托管、网站专属自动化运营、云同步、复杂标签系统、完整反检测浏览器、风控绕过承诺、macOS 数据迁移。
 
 ## 核心术语
 
@@ -28,7 +28,7 @@ ChromeIsolator（中文产品名“浏览器多开”）是在 Windows 10/11 x86
 | 数据 | JSON 配置 + Chrome profile 文件目录；无数据库 | `Models/`、`ConfigStore.cs`、`ProfileManager.cs` | 2026-09-22 |
 | 浏览器控制 | `System.Diagnostics.Process` + HTTP/WebSocket CDP | `ChromeManager.cs`、`FingerprintInjector.cs` | 2026-09-22 |
 | 发行 | self-contained win-x64 ZIP + WiX 7 MSI | 构建脚本与 `.github/workflows/build.yml` | 2026-09-22 |
-| 版本来源 | `Directory.Build.props` | 当前版本 `2.0.0` | 2026-09-27 |
+| 版本来源 | `Directory.Build.props` | 当前版本 `2.1.0` | 2026-10-02 |
 
 ## 不可破坏的约束
 
@@ -37,3 +37,5 @@ ChromeIsolator（中文产品名“浏览器多开”）是在 Windows 10/11 x86
 - CDP 端口只绑定 `127.0.0.1`；未启用采集或差异模式时不开放端口。
 - 关闭主窗口只隐藏到托盘；真正退出前关闭所有由应用管理的浏览器环境。
 - 不使用 Chrome for Testing、Beta、Dev、Canary 或第三方便携 Chromium。
+
+通用本地网页自动化接口已加入产品边界，见 [14](14-automation.md)；调用方负责网站业务策略和程序编排。

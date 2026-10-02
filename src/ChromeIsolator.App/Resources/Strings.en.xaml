@@ -182,4 +182,18 @@ Use Edge temporarily?</sys:String>
     <sys:String x:Key="AppearanceSystem">Use system setting</sys:String>
     <sys:String x:Key="AppearanceLight">Light</sys:String>
     <sys:String x:Key="AppearanceDark">Dark</sys:String>
+    <sys:String x:Key="AutomationTitle">Automation</sys:String>
+    <sys:String x:Key="AutomationStatus">Local service</sys:String>
+    <sys:String x:Key="AutomationChecking">Checking…</sys:String>
+    <sys:String x:Key="AutomationReady">Connection available</sys:String>
+    <sys:String x:Key="AutomationUnavailable">Connection unavailable; copy diagnostics for details</sys:String>
+    <sys:String x:Key="AutomationCli">CLI path</sys:String>
+    <sys:String x:Key="AutomationMissing">CLI is not bundled in this build; use an application package that includes it</sys:String>
+    <sys:String x:Key="AutomationCopyCli">Copy CLI path</sys:String>
+    <sys:String x:Key="AutomationCopyMcp">Copy MCP config</sys:String>
+    <sys:String x:Key="AutomationDiagnose">Check and copy diagnostics</sys:String>
+    <sys:String x:Key="AutomationHelp">Connection guide</sys:String>
+    <sys:String x:Key="AutomationUsage">Start the app, find an environment with profile list, then select a page with page list or page open. Page tools require the debug port in collection or variation mode; change the mode in the app and restart the environment. The default MCP config delivers text and file paths.</sys:String>
+    <sys:String x:Key="AutomationVision">Taking screenshots does not require a vision model. Understanding them requires both a vision-capable model and an Agent tool chain that supports images. Enable --vision only when both support it. If support is unknown or images previously caused hangs, use text snapshots and element details.</sys:String>
+    <sys:String x:Key="AutomationCopyFailed">Could not copy. Please try again.</sys:String>
 </ResourceDictionary>

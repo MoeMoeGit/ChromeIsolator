@@ -12,6 +12,8 @@
     <RootNamespace>ChromeIsolator</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup><ProjectReference Include="../ChromeIsolator.Automation/ChromeIsolator.Automation.csproj" /></ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="..\..\assets\icons\AppIcon.ico" Link="Assets\AppIcon.ico" />
   </ItemGroup>

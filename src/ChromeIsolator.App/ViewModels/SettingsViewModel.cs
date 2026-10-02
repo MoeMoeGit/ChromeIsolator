@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using ChromeIsolator.Automation;
 using System.Windows;
 using System.Windows.Data;
 using ChromeIsolator.Models;
@@ -23,6 +24,70 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     private string _profileModeSearchText = "";
     private bool _showOnlyEditableModes;
     private bool _disposed;
+    private bool _automationChecking;
+    private bool _automationReady;
+    private bool _automationCopyFailed;
+    public string AutomationCliPath => Path.Combine(AppContext.BaseDirectory, "isolator.exe");
+    public bool AutomationCliAvailable => File.Exists(AutomationCliPath);
+    public bool AutomationCliMissing => !AutomationCliAvailable;
+    public string AutomationStatusText => L10n.GetString(AutomationChecking ? "AutomationChecking" : _automationReady ? "AutomationReady" : "AutomationUnavailable");
+    public string AutomationCopyStatus => _automationCopyFailed ? L10n.GetString("AutomationCopyFailed") : "";
+    public bool AutomationChecking
+    {
+        get => _automationChecking;
+        private set
+        {
+            if (SetProperty(ref _automationChecking, value))
+            {
+                OnPropertyChanged(nameof(AutomationStatusText));
+                CopyAutomationDiagnosticsCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+    public RelayCommand CopyAutomationCliCommand { get; }
+    public RelayCommand CopyAutomationMcpCommand { get; }
+    public RelayCommand CopyAutomationDiagnosticsCommand { get; }
+    private void CopyAutomationText(string text)
+    {
+        try
+        {
+            ShellService.CopyText(text);
+            _automationCopyFailed = false;
+        }
+        catch { _automationCopyFailed = true; }
+        OnPropertyChanged(nameof(AutomationCopyStatus));
+    }
+    public async void RefreshAutomation(bool copy = false)
+    {
+        if (AutomationChecking || _disposed)
+            return;
+        AutomationChecking = true;
+        var diagnostic = Json.Obj(("serviceReachable", false), ("cliPath", AutomationCliPath),
+            ("cliAvailable", AutomationCliAvailable), ("endpoint", LocalTransport.PipeName),
+            ("profileCount", _profileManager.Config.Profiles.Count), ("configurationChanged", false));
+        if ((WpfApplication.Current as App)?.AutomationService?.ListenerError is { } listenerError)
+            diagnostic["listenerError"] = listenerError;
+        try
+        {
+            var reply = await LocalTransport.Request(Json.Obj(("id", Guid.NewGuid().ToString()), ("operation", "system.capabilities"), ("params", new System.Text.Json.Nodes.JsonObject())), TimeSpan.FromSeconds(3));
+            diagnostic["serviceReachable"] = reply.B("ok");
+            diagnostic["protocol"] = reply["result"]?["protocol"].Clone();
+            if (!reply.B("ok"))
+                diagnostic["error"] = reply["error"].Clone();
+        }
+        catch (Exception e) { diagnostic["error"] = e.Message; }
+        if (_disposed)
+            return;
+        _automationReady = diagnostic.B("serviceReachable");
+        AutomationChecking = false;
+        OnPropertyChanged(nameof(AutomationStatusText));
+        OnPropertyChanged(nameof(AutomationCliAvailable));
+        OnPropertyChanged(nameof(AutomationCliMissing));
+        CopyAutomationCliCommand.RaiseCanExecuteChanged();
+        CopyAutomationMcpCommand.RaiseCanExecuteChanged();
+        if (copy)
+            CopyAutomationText(diagnostic.Text());
+    }
 
     public SettingsViewModel(ChromeManager chromeManager, UpdateService updateService, ProfileManager profileManager, Action reinstallChrome)
     {
@@ -67,6 +132,10 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         EnableCollectorDebugForEditableCommand = new RelayCommand(() => SetCollectorDebugForEditable(true), () => CanSetCollectorDebug(true));
         DisableCollectorDebugForEditableCommand = new RelayCommand(() => SetCollectorDebugForEditable(false), () => CanSetCollectorDebug(false));
 
+        CopyAutomationCliCommand = new RelayCommand(() => CopyAutomationText(AutomationCliPath), () => AutomationCliAvailable);
+        CopyAutomationMcpCommand = new RelayCommand(() => CopyAutomationText(Json.Obj(("mcpServers", Json.Obj(("isolator", Json.Obj(("command", AutomationCliPath), ("args", new System.Text.Json.Nodes.JsonArray("mcp", "serve"))))))).Text()), () => AutomationCliAvailable);
+        CopyAutomationDiagnosticsCommand = new RelayCommand(() => RefreshAutomation(copy: true), () => !AutomationChecking);
+        RefreshAutomation();
         RefreshChromeStatus();
         UpdateStatusText = L10n.Format("MsgCurrentVersion", _updateService.CurrentVersion);
     }
@@ -86,6 +155,8 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
                 L10n.SetLanguage(value.Code);
                 _profileManager.Config.Language = value.Code;
                 _profileManager.Save();
+                OnPropertyChanged(nameof(AutomationStatusText));
+                OnPropertyChanged(nameof(AutomationCopyStatus));
                 RefreshChromeStatus();
                 UpdateStatusText = L10n.Format("MsgCurrentVersion", _updateService.CurrentVersion);
                 foreach (var profileMode in ProfileModes)

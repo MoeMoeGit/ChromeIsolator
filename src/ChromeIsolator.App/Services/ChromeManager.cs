@@ -15,6 +15,7 @@ public sealed class ChromeManager
     private readonly Func<ChromeInfo?>? _browserResolver;
     private readonly object _syncRoot = new();
     private readonly Dictionary<string, Process> _processes = [];
+    private readonly Dictionary<string,string> _automationGenerations = [];
     private readonly Dictionary<string, Task> _stopTasks = [];
     private readonly Dictionary<string, int> _debugPorts = [];
     private readonly Dictionary<string, FingerprintInjector> _fingerprintInjectors = [];
@@ -74,6 +75,16 @@ public sealed class ChromeManager
         {
             return _debugPorts.TryGetValue(profile.Folder, out var port) ? port : null;
         }
+    }
+
+    public string? AutomationGeneration(Profile profile)
+    {
+        lock (_syncRoot) return _processes.TryGetValue(profile.Folder, out var process) && !process.HasExited
+            ? _automationGenerations.GetValueOrDefault(profile.Folder) : null;
+    }
+    public int? AutomationPid(Profile profile)
+    {
+        lock (_syncRoot) return _processes.TryGetValue(profile.Folder, out var process) && !process.HasExited ? process.Id : null;
     }
 
     public void BringToFront(Profile profile)
@@ -195,6 +206,7 @@ public sealed class ChromeManager
             }
 
             _processes[profile.Folder] = process;
+            _automationGenerations[profile.Folder] = Guid.NewGuid().ToString();
             if (process.HasExited)
             {
                 _processes.Remove(profile.Folder);

@@ -21,6 +21,8 @@ public partial class App : WpfApplication
     private MainWindow? _mainWindow;
     private ProfileManager? _profileManager;
     private ChromeManager? _chromeManager;
+    private AutomationHost? _automationHost;
+    internal AutomationHost? AutomationService => _automationHost;
 
     public App()
     {
@@ -65,6 +67,8 @@ public partial class App : WpfApplication
             _trayService.Initialize();
 
             StartSingleInstanceListener(mainViewModel);
+            _automationHost = new AutomationHost(Dispatcher, mainViewModel, _chromeManager);
+            _automationHost.Start();
             if (externalUrl is not null)
             {
                 mainViewModel.HandleExternalLink(externalUrl);
@@ -96,6 +100,7 @@ public partial class App : WpfApplication
             // Process exit is already in progress; best-effort browser cleanup only.
         }
 
+        if (_automationHost is not null) _ = _automationHost.DisposeAsync();
         _singleInstanceCts?.Cancel();
         _singleInstanceCts?.Dispose();
         _trayService?.Dispose();

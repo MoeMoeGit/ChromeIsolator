@@ -145,6 +145,33 @@
                 </StackPanel>
             </Border>
 
+            <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="12" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource AutomationTitle}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{DynamicResource AutomationStatus}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,10,0,0" />
+                    <TextBlock Text="{Binding AutomationStatusText}" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource AutomationCli}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,10,0,0" />
+                    <TextBlock Text="{Binding AutomationCliPath}" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource AutomationMissing}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,8,0,0">
+                        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding AutomationCliMissing}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                    <WrapPanel Margin="0,12,-8,-8" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource UtilityActionButton}" Content="{DynamicResource AutomationCopyCli}" Command="{Binding CopyAutomationCliCommand}" Margin="0,0,8,8" />
+                        <Button Style="{StaticResource UtilityActionButton}" Content="{DynamicResource AutomationCopyMcp}" Command="{Binding CopyAutomationMcpCommand}" Margin="0,0,8,8" />
+                        <Button Style="{StaticResource UtilityActionButton}" Content="{DynamicResource AutomationDiagnose}" Command="{Binding CopyAutomationDiagnosticsCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <Expander Header="{DynamicResource AutomationHelp}" Margin="0,12,0,0">
+                        <StackPanel Margin="0,8,0,0">
+                            <TextBlock Text="{DynamicResource AutomationUsage}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBox Text="isolator profile list&#10;isolator page list --profile p1" IsReadOnly="True" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <TextBlock Text="{DynamicResource AutomationVision}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Expander>
+                    <TextBlock Text="{Binding AutomationCopyStatus}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
             <Border Background="{DynamicResource CardBackgroundBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                     CornerRadius="{StaticResource CardCornerRadius}" Padding="12" Margin="0,14,0,0">

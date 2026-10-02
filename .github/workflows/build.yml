@@ -49,6 +49,19 @@ jobs:
         shell: pwsh
         run: dotnet build ChromeIsolator.sln -c Release --no-restore -p:Version=$env:VERSION
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Test native browser automation and local pipe
+        shell: pwsh
+        run: |
+          dotnet build tests/AutomationHarness/AutomationHarness.csproj -c Release
+          $env:TEST_HARNESS = '["dotnet","tests/AutomationHarness/bin/Release/net8.0/AutomationHarness.dll"]'
+          $env:TEST_CLI = '["dotnet","src/ChromeIsolator.Cli/bin/Release/net8.0/isolator.dll"]'
+          $env:CHROME_BINARY = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+          node automation/tests/integration.mjs
+
       - name: Publish win-x64
         shell: pwsh
         run: ./scripts/publish-win-x64.ps1 -Version $env:VERSION

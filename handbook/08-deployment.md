@@ -4,8 +4,8 @@
 
 ## 当前环境与触发关系
 
-- 唯一版本来源：`Directory.Build.props`，当前 `2.0.0`。
-- 最新已发布版本为 [2.0.0](https://github.com/MoeMoeGit/ChromeIsolator/releases/tag/v2.0.0)；`v2.0.0` 标签构建、兼容测试与 MSI／ZIP 发布成功，尚未完成 Windows 实机安装与视觉验收。
+- 唯一版本来源：`Directory.Build.props`，当前 `2.1.0`；发行标签为 `v2.1.0`，本次推送后不等待远端构建完成。
+- 最近已核验的发布版本为 [2.0.0](https://github.com/MoeMoeGit/ChromeIsolator/releases/tag/v2.0.0)；`v2.0.0` 标签构建、兼容测试与 MSI／ZIP 发布成功，尚未完成 Windows 实机安装与视觉验收。
 - `main` push 和 PR：GitHub Actions 执行 Release 构建并上传 workflow artifacts。
 - `v*` tag：先校验 tag 与项目版本一致，再自动创建 GitHub Release 并上传 ZIP/MSI。
 - 普通 push 不授权修改版本、创建 tag 或发布 Release；发布必须由用户明确要求。
@@ -50,3 +50,7 @@ MSI 固定安装到 `%ProgramFiles%\ChromeIsolator`，创建开始菜单和桌�
 | GitHub Actions `windows-latest` | 历史标签已生成 ZIP/MSI | main 推送会重新运行测试、构建与打包 |
 | Windows 10/11 x64 | 历史上完成安装、升级与功能回归 | 01 中列出的默认浏览器和异常恢复路径 |
 | macOS / Ubuntu | 非运行目标 | 不支持 WPF 应用验证 |
+
+## CLI 随包发行
+
+macOS 的本地和 Release 打包均复制 `isolator` 至 Contents/MacOS，并复制 SwiftPM 核心资源 bundle 至 Contents/Resources，随应用一起签名。Windows publish 在同一输出目录发布 GUI 与独立控制台 CLI，资源嵌入程序集；ZIP 与 MSI 的现有文件收集逻辑一并包含 CLI。2.1.0 通过同版本标签触发发行构建；构建成功与安装验收需另行确认。接入见 [14](14-automation.md)。

@@ -18,3 +18,7 @@
 - 更新检查访问 `MoeMoeGit/ChromeIsolator` 的 latest release，失败只影响更新提示，不影响本地功能。
 
 接口实现变化时同时检查命令行启动、已有实例转发、Windows 注册表项、设置页状态和错误恢复；配置及端口契约由 `tests/CompatibilityTests` 验证；系统接口仍需 Windows 实机回归。
+
+## 本地自动化接口
+
+原生 CLI、本地 IPC 和 MCP stdio 共用执行层；协议为 `isolator.local/1`。详见 [14](14-automation.md)。新接口不改变本页原有 CDP/外链/单实例契约；新增的读取脚本运行在隔离世界，差异注入仍由原组件负责。页面工具必须指定环境和 tab；所有操作、返回状态、覆盖范围和资源限制以能力查询及专题为准。
