@@ -1,14 +1,12 @@
-# ChromeIsolator 2.1.0 / 浏览器多开
+# ChromeIsolator 2.1.1 / 浏览器多开
 
-## 2.1.0 更新
+## 2.1.1 更新
 
-- 新增随应用发行的原生 `isolator.exe` CLI 和本地 MCP，其他项目及 AI Agent 可接入现有浏览器环境。
-- 支持分层读取网页、展开节点、完整 DOM/AX 导出、iframe 与 Shadow DOM、页面交互、动态观察和等待。
-- 默认提供精简结构与变化结果，详细内容按需获取；截图返回文件，只有支持识图的模型才应读取图片，纯文本模型可使用结构与文本。
-- 设置新增“自动化”入口，支持查看连接状态、复制 CLI 路径和 MCP 配置；中文、英文、日文同步。
-- 保持旧环境配置、采集／差异模式、端口和外部链接调用契约兼容；ZIP 与 MSI 均包含 CLI。
+- 主窗口环境列表可在「固定顺序」和「最近打开」间切换，重启会恢复上次选择。
+- 启动失败或外链转发失败会保留之前的打开记录。
+- 系统托盘继续按最近使用时间独立排列环境。
 
-接入方式和能力边界见 [自动化指南](https://github.com/MoeMoeGit/ChromeIsolator/blob/v2.1.0/handbook/14-automation.md)。
+从 2.0.0 升级的用户也会获得原生 `isolator.exe` CLI、本地 MCP 和设置中的自动化接入入口。ZIP 与 MSI 均包含 CLI。使用方法见 [自动化指南](https://github.com/MoeMoeGit/ChromeIsolator/blob/v2.1.1/handbook/14-automation.md)。
 
 ## 下载建议
 

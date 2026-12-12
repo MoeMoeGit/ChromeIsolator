@@ -19,7 +19,7 @@
 | 环境 | `Profile` + `Profiles\pN` | `Folder` 是不区分大小写的唯一身份；`pN` 中 N 为正整数 |
 | 运行状态 | `ProfileViewModel` 与 `ChromeManager` 内存状态 | 不持久化；应用启动后根据受管进程重新建立 |
 
-`Profile` 当前保存 `Folder`、`DisplayName`、`Note`、两个模式开关和 `LastUsed`。`AppConfig` 保存外观（`Appearance`: system / light / dark，缺省为 system）、语言、首次运行、Edge 备用、外部链接目标、窗口布局和高级详情开关。字段的最终事实以模型为准，不在本文复制完整序列化结构。
+`Profile` 保存 `Folder`、`DisplayName`、`Note`、两个模式开关、`LastUsed` 和 `LastOpened`。`AppConfig` 保存外观（`Appearance`: system / light / dark，缺省为 system）、语言、首次运行、Edge 备用、外部链接目标、窗口布局、高级详情开关和 `MainProfileSortOrder`（默认 `recentlyOpened`，另一选项为 `fixed`）。
 
 ## 兼容、恢复与删除
 
@@ -30,7 +30,7 @@
 - 保存失败保留当前内存状态并提示，不触发应用致命退出；批量模式变更一次保存。
 - 删除环境必须走 Windows 回收站；先持久化移除后的配置及外链目标，再移动目录；保存失败不移动，移动失败回滚配置并提示。
 - 卸载默认保留整个用户数据目录；回滚前保留配置和 Profiles。
-- `LastUsed` 使用本地 `DateTime` 并仅用于本机排序和显示；不要把它误作跨设备审计时间。
+- `LastUsed` 继续用于最近使用显示及托盘排序。`LastOpened` 使用 UTC 时间，用于主窗口的「最近打开」。旧配置缺少打开字段时，用当时的 `LastUsed` 初始化，下一次正常保存一并写入。显式 `null` 表示无记录。
 
 配置规模很小，当前 JSON 足够。只有出现复杂查询、审计历史或并发写入需求时才重评 SQLite；不得为单个新页面提前增加数据库。
 

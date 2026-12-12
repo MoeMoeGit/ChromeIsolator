@@ -80,7 +80,11 @@ public sealed class TrayService : IDisposable
         menu.Items.Add(L10n.GetString("TrayOpenPanel"), null, (_, _) => _mainWindow.ShowFromTray());
         menu.Items.Add(new ToolStripSeparator());
 
-        var running = _viewModel.Profiles.Where(p => p.IsRunning).ToList();
+        var profiles = _viewModel.Profiles.OrderByDescending(p => p.LastUsed)
+            .ThenBy(p => p.Model.InstanceNumber)
+            .ThenBy(p => p.Folder, StringComparer.Ordinal)
+            .ToList();
+        var running = profiles.Where(p => p.IsRunning).ToList();
         if (running.Count > 0)
         {
             foreach (var profile in running)
@@ -92,9 +96,8 @@ public sealed class TrayService : IDisposable
             menu.Items.Add(new ToolStripSeparator());
         }
 
-        var stopped = _viewModel.Profiles
+        var stopped = profiles
             .Where(p => !p.IsRunning && !p.IsStarting && !p.IsStopping)
-            .OrderByDescending(p => p.LastUsed ?? DateTime.MinValue)
             .ToList();
         foreach (var profile in stopped)
         {

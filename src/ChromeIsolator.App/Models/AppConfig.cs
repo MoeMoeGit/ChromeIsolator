@@ -16,6 +16,7 @@ public sealed class AppConfig
 
     public string Appearance { get; set; } = "system";
     public bool ShowAdvancedDetails { get; set; }
+    public string MainProfileSortOrder { get; set; } = ProfileSortOrder.RecentlyOpened;
     public string? Language { get; set; }
     public bool FirstRunCompleted { get; set; }
     public bool AllowEdgeFallback { get; set; }

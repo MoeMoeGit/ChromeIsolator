@@ -17,6 +17,9 @@
     <sys:String x:Key="BtnEditNote">メモを編集</sys:String>
     <sys:String x:Key="BtnDelete">削除</sys:String>
     <sys:String x:Key="SectionProfiles">環境</sys:String>
+    <sys:String x:Key="ProfileSortOrder">環境の並び順</sys:String>
+    <sys:String x:Key="ProfileSortFixed">固定順</sys:String>
+    <sys:String x:Key="ProfileSortRecent">最近開いた順</sys:String>
     <sys:String x:Key="SelectProfile">環境を選択</sys:String>
     <sys:String x:Key="SectionBasicInfo">基本情報</sys:String>
     <sys:String x:Key="SectionActions">操作</sys:String>

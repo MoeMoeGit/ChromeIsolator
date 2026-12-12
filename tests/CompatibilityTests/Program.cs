@@ -5,9 +5,21 @@ using ChromeIsolator.Models;
 using ChromeIsolator.Services;
 
 // A child invocation acts as a browser process without reading real browser data.
-if (args.Any(arg => arg.StartsWith("--user-data-dir=")))
+if (args.FirstOrDefault(arg => arg.StartsWith("--user-data-dir=")) is { } profileArg)
 {
-    await Task.Delay(500);
+    switch (Path.GetFileName(profileArg["--user-data-dir=".Length..]))
+    {
+        case "p97":
+            await Task.Delay(250);
+            Environment.ExitCode = 42;
+            break;
+        case "p98":
+            await Task.Delay(10_000);
+            break;
+        default:
+            await Task.Delay(500);
+            break;
+    }
     return;
 }
 
@@ -21,6 +33,26 @@ try
 {
     var legacyAppearance = JsonSerializer.Deserialize<AppConfig>("""{"Profiles":[]}""")!;
     Check(legacyAppearance.Appearance == "system", "Legacy config defaults to system appearance");
+    Check(legacyAppearance.MainProfileSortOrder == ProfileSortOrder.RecentlyOpened, "Legacy config defaults to recently opened order");
+    var ordering = JsonSerializer.Deserialize<AppConfig>("""
+        {"MainProfileSortOrder":"fixed","Profiles":[
+            {"Folder":"p10","LastUsed":"2026-01-02T08:00:00+08:00"},
+            {"Folder":"p2","LastUsed":"2026-01-20T00:00:00","LastOpened":"2026-01-01T00:00:00Z"},
+            {"Folder":"p1","LastUsed":"2026-01-10T00:00:00","LastOpened":null},
+            {"Folder":"p4","LastOpened":"2026-01-02T00:00:00Z"}
+        ]}
+        """)!;
+    ordering.Profiles[0].LastUsed = new DateTime(2026, 1, 30);
+    var reloadedOrdering = JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(ordering))!;
+    Check(reloadedOrdering.MainProfileSortOrder == ProfileSortOrder.Fixed &&
+        ProfileSortOrder.Sort(reloadedOrdering.Profiles, p => p, reloadedOrdering.MainProfileSortOrder)
+            .Select(p => p.Folder).SequenceEqual(new[] { "p1", "p2", "p4", "p10" }),
+        "Fixed preference survives restart and sorts numerically");
+    Check(reloadedOrdering.Profiles[0].LastOpened == new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc) &&
+        reloadedOrdering.Profiles[2].LastOpened is null &&
+        ProfileSortOrder.Sort(reloadedOrdering.Profiles, p => p, ProfileSortOrder.RecentlyOpened)
+            .Select(p => p.Folder).SequenceEqual(new[] { "p4", "p10", "p2", "p1" }),
+        "Recently opened order uses frozen legacy history, breaks ties numerically and puts missing records last");
     var darkAppearance = new AppConfig { Appearance = "dark" };
     Check(JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(darkAppearance))!.Appearance == "dark", "Appearance survives config round trip");
     AppPaths.EnsureDirectories();
@@ -93,6 +125,29 @@ try
     processManager.Start(processProfile);
     await processManager.StopAsync(processProfile).WaitAsync(TimeSpan.FromSeconds(10));
     Check(!processManager.IsRunning(processProfile), "Restart after completed stop works");
+    var failedStartup = new Profile { Folder = "p97" };
+    processManager.Start(failedStartup);
+    Check(!await processManager.ConfirmStartupAsync(failedStartup), "A browser that exits during startup is not recorded as opened");
+    var healthyStartup = new Profile { Folder = "p98" };
+    processManager.Start(healthyStartup);
+    Check(await processManager.ConfirmStartupAsync(healthyStartup), "A browser still running after startup is recorded as opened");
+    var supersededStartup = processManager.ConfirmStartupAsync(healthyStartup);
+    await processManager.StopAsync(healthyStartup).WaitAsync(TimeSpan.FromSeconds(10));
+    processManager.Start(healthyStartup);
+    try
+    {
+        Check(!await supersededStartup, "An opening confirmation cannot carry over to a restarted browser");
+    }
+    finally
+    {
+        await processManager.StopAsync(healthyStartup).WaitAsync(TimeSpan.FromSeconds(10));
+    }
+    var rejectedLink = false;
+    try { await processManager.OpenUrlAsync(failedStartup, "http://127.0.0.1/"); }
+    catch (InvalidOperationException) { rejectedLink = true; }
+    Check(rejectedLink, "A nonzero launcher exit rejects an external link handoff");
+    await processManager.OpenUrlAsync(processProfile, "http://127.0.0.1/");
+    Check(true, "A zero launcher exit confirms an external link handoff");
     using var listener = new TcpListener(IPAddress.Loopback, 0);
     listener.Start();
     var occupied = ((IPEndPoint)listener.LocalEndpoint).Port;

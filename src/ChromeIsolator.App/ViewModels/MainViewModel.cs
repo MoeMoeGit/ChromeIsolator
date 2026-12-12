@@ -50,6 +50,7 @@ public sealed class MainViewModel : ObservableObject
         ToggleSelectedCommand = new RelayCommand<ProfileViewModel>(ToggleProfile);
         StartProfileCommand = new RelayCommand<ProfileViewModel>(StartProfileFromList);
         StopProfileCommand = new RelayCommand<ProfileViewModel>(StopProfileFromList);
+        SortProfiles();
         SelectedProfile = Profiles.FirstOrDefault();
 
         _chromeManager.ProfileExited += OnProfileExited;
@@ -115,6 +116,25 @@ public sealed class MainViewModel : ObservableObject
                 _profileManager.Config.ShowAdvancedDetails = value;
                 _profileManager.Save();
             }
+        }
+    }
+
+    public string MainProfileSortOrder
+    {
+        get => _profileManager.Config.MainProfileSortOrder == ProfileSortOrder.Fixed
+            ? ProfileSortOrder.Fixed
+            : ProfileSortOrder.RecentlyOpened;
+        set
+        {
+            if (value is not (ProfileSortOrder.Fixed or ProfileSortOrder.RecentlyOpened) || value == MainProfileSortOrder)
+            {
+                return;
+            }
+
+            _profileManager.Config.MainProfileSortOrder = value;
+            OnPropertyChanged();
+            SortProfiles();
+            _profileManager.Save();
         }
     }
 
@@ -229,7 +249,6 @@ public sealed class MainViewModel : ObservableObject
                 MarkProfileUsed(profile);
             }
             _ = RefreshDiskSizesAsync();
-            SortProfiles();
             _profileManager.Save();
         }
         catch
@@ -307,6 +326,7 @@ public sealed class MainViewModel : ObservableObject
         }
         var viewModel = new ProfileViewModel(profile);
         Profiles.Add(viewModel);
+        SortProfiles();
         SelectedProfile = viewModel;
 
         var input = SimpleInputDialog.Show(L10n.GetString("MsgRenameTitle"), L10n.GetString("MsgRenameMessage"), "");
@@ -569,6 +589,7 @@ public sealed class MainViewModel : ObservableObject
             profile.Error = null;
             profile.IsStarting = true;
             RaiseCommandState();
+            var openedAt = DateTime.UtcNow;
             _chromeManager.Start(profile.Model, initialUrl);
             profile.IsStarting = false;
             profile.IsRunning = true;
@@ -577,7 +598,7 @@ public sealed class MainViewModel : ObservableObject
             OpenPendingExternalUrls(profile);
             _profileManager.Save();
             RaiseCommandState();
-            SortProfiles();
+            _ = ConfirmProfileOpeningAsync(profile, openedAt);
         }
         catch (Exception ex)
         {
@@ -663,10 +684,7 @@ public sealed class MainViewModel : ObservableObject
 
             if (target.IsRunning)
             {
-                _chromeManager.OpenUrl(target.Model, url);
-                MarkProfileUsed(target);
-                _profileManager.Save();
-                SortProfiles();
+                _ = ForwardExternalUrlAsync(target, url);
                 return;
             }
 
@@ -693,7 +711,6 @@ public sealed class MainViewModel : ObservableObject
             MarkProfileUsed(profile);
             _profileManager.Save();
             _ = profile.RefreshDiskSizeAsync();
-            SortProfiles();
         }
         catch
         {
@@ -726,7 +743,6 @@ public sealed class MainViewModel : ObservableObject
             MarkProfileUsed(profile);
             _ = profile.RefreshDiskSizeAsync();
             RaiseCommandState();
-            SortProfiles();
             _profileManager.Save();
         });
     }
@@ -790,14 +806,28 @@ public sealed class MainViewModel : ObservableObject
 
         foreach (var url in urls)
         {
-            try
-            {
-                _chromeManager.OpenUrl(profile.Model, url);
-            }
-            catch
-            {
-                ShowExternalLinkError(L10n.GetString("MsgExternalLinkBrowserNotReady"), url);
-            }
+            _ = ForwardExternalUrlAsync(profile, url);
+        }
+    }
+
+    private async Task ForwardExternalUrlAsync(ProfileViewModel profile, string url)
+    {
+        var generation = _chromeManager.AutomationGeneration(profile.Model);
+        var openedAt = DateTime.UtcNow;
+        try
+        {
+            await _chromeManager.OpenUrlAsync(profile.Model, url);
+            if (_isShuttingDown || generation is null || _chromeManager.AutomationGeneration(profile.Model) != generation) return;
+
+            var usedAt = openedAt.ToLocalTime();
+            if (profile.LastUsed is null || profile.LastUsed < usedAt) profile.LastUsed = usedAt;
+            RecordProfileOpening(profile, openedAt);
+        }
+        catch
+        {
+            if (_isShuttingDown) return;
+            ShowMainWindowForExternalLinkIssue();
+            ShowExternalLinkError(L10n.GetString("MsgExternalLinkBrowserNotReady"), url);
         }
     }
 
@@ -855,6 +885,21 @@ public sealed class MainViewModel : ObservableObject
     private void MarkProfileUsed(ProfileViewModel profile)
     {
         profile.LastUsed = DateTime.Now;
+    }
+
+    private async Task ConfirmProfileOpeningAsync(ProfileViewModel profile, DateTime openedAt)
+    {
+        if (await _chromeManager.ConfirmStartupAsync(profile.Model) && !_isShuttingDown)
+            RecordProfileOpening(profile, openedAt);
+    }
+
+    private void RecordProfileOpening(ProfileViewModel profile, DateTime openedAt)
+    {
+        if (!Profiles.Contains(profile) || profile.Model.LastOpened >= openedAt) return;
+
+        profile.Model.LastOpened = openedAt;
+        _profileManager.Save();
+        SortProfiles();
     }
 
     private void RaiseCommandState()
@@ -949,31 +994,15 @@ public sealed class MainViewModel : ObservableObject
 
     private void SortProfiles()
     {
-        var selected = SelectedProfile;
-        var sorted = Profiles
-            .OrderByDescending(p => p.IsRunning)
-            .ThenByDescending(p => p.LastUsed ?? DateTime.MinValue)
-            .ToList();
+        var sorted = ProfileSortOrder.Sort(Profiles, item => item.Model, MainProfileSortOrder).ToList();
 
-        var changed = false;
         for (var i = 0; i < sorted.Count; i++)
         {
             if (Profiles[i] != sorted[i])
             {
-                changed = true;
-                break;
+                Profiles.Move(Profiles.IndexOf(sorted[i]), i);
             }
         }
-
-        if (!changed) return;
-
-        Profiles.Clear();
-        foreach (var item in sorted)
-        {
-            Profiles.Add(item);
-        }
-
-        SelectedProfile = selected is not null && Profiles.Contains(selected) ? selected : Profiles.FirstOrDefault();
     }
 
     private static string FormatBytes(ulong bytes)

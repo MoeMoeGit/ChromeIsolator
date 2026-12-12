@@ -87,6 +87,19 @@ public sealed class ChromeManager
         lock (_syncRoot) return _processes.TryGetValue(profile.Folder, out var process) && !process.HasExited ? process.Id : null;
     }
 
+    internal async Task<bool> ConfirmStartupAsync(Profile profile)
+    {
+        var generation = AutomationGeneration(profile);
+        if (generation is null) return false;
+
+        // Give immediate browser startup failures time to exit, even in basic mode.
+        await Task.Delay(TimeSpan.FromMilliseconds(1500)).ConfigureAwait(false);
+        lock (_syncRoot)
+        {
+            return !_stopTasks.ContainsKey(profile.Folder) && AutomationGeneration(profile) == generation;
+        }
+    }
+
     public void BringToFront(Profile profile)
     {
         Process? process;
@@ -232,7 +245,7 @@ public sealed class ChromeManager
         }
     }
 
-    public void OpenUrl(Profile profile, string url)
+    public async Task OpenUrlAsync(Profile profile, string url)
     {
         var chromePath = CurrentChrome?.ExecutablePath
             ?? throw new InvalidOperationException(L10n.GetString("ChromeNotFound"));
@@ -249,7 +262,11 @@ public sealed class ChromeManager
         startInfo.ArgumentList.Add("--no-first-run");
         startInfo.ArgumentList.Add(url);
 
-        using var process = Process.Start(startInfo);
+        using var process = Process.Start(startInfo)
+            ?? throw new InvalidOperationException(L10n.GetString("ChromeNotFound"));
+        await process.WaitForExitAsync().ConfigureAwait(false);
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException(L10n.GetString("MsgExternalLinkBrowserNotReady"));
     }
 
     public Task StopAsync(Profile profile)

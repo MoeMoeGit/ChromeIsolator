@@ -1,13 +1,34 @@
+using System.Text.Json.Serialization;
+
 namespace ChromeIsolator.Models;
 
-public sealed class Profile
+public sealed class Profile : IJsonOnDeserialized
 {
+    private DateTime? _lastOpened;
+    private bool _hasLastOpenedField;
+
     public string Folder { get; set; } = "";
     public string DisplayName { get; set; } = "";
     public string Note { get; set; } = "";
     public bool EnableEnvironmentVariation { get; set; }
     public bool EnableCollectorDebug { get; set; }
     public DateTime? LastUsed { get; set; }
+
+    public DateTime? LastOpened
+    {
+        get => _lastOpened;
+        set
+        {
+            _lastOpened = value?.ToUniversalTime();
+            _hasLastOpenedField = true;
+        }
+    }
+
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        // Missing on legacy configs. Explicit null marks an environment with no opening record.
+        if (!_hasLastOpenedField) LastOpened = LastUsed;
+    }
 
     public static Profile NewEnvironment(string folder) => new() { Folder = folder, EnableCollectorDebug = true };
 
